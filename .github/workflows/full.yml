@@ -1,0 +1,171 @@
+name: Full image
+
+# Builds the whole image in stages, because a job may run for six hours at most.
+# A stage continues from the saved work of the one before. When the image is done
+# or a recipe fails, the stages after it do nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: full-image
+
+jobs:
+  stage1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    outputs:
+      state: ${{ steps.build.outputs.state }}
+    env:
+      LC_ALL: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash host.sh
+      - run: bash setup.sh "$HOME/asteroid"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}-1
+          restore-keys: sstate-
+      - name: Build
+        id: build
+        run: bash build.sh "$HOME/asteroid" 295
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: logs-1
+          path: ~/logs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.build.outputs.state == 'done'
+        with:
+          name: image-freshbs
+          path: ~/image
+          if-no-files-found: error
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always()
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}-1
+
+  stage2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    needs: stage1
+    if: needs.stage1.outputs.state == 'more'
+    outputs:
+      state: ${{ steps.build.outputs.state }}
+    env:
+      LC_ALL: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash host.sh
+      - run: bash setup.sh "$HOME/asteroid"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}-2
+          restore-keys: sstate-
+      - name: Build
+        id: build
+        run: bash build.sh "$HOME/asteroid" 295
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: logs-2
+          path: ~/logs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.build.outputs.state == 'done'
+        with:
+          name: image-freshbs
+          path: ~/image
+          if-no-files-found: error
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always()
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}-2
+
+  stage3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    needs: stage2
+    if: needs.stage2.outputs.state == 'more'
+    outputs:
+      state: ${{ steps.build.outputs.state }}
+    env:
+      LC_ALL: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash host.sh
+      - run: bash setup.sh "$HOME/asteroid"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}-3
+          restore-keys: sstate-
+      - name: Build
+        id: build
+        run: bash build.sh "$HOME/asteroid" 295
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: logs-3
+          path: ~/logs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.build.outputs.state == 'done'
+        with:
+          name: image-freshbs
+          path: ~/image
+          if-no-files-found: error
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always()
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}-3
+
+  stage4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    needs: stage3
+    if: needs.stage3.outputs.state == 'more'
+    outputs:
+      state: ${{ steps.build.outputs.state }}
+    env:
+      LC_ALL: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash host.sh
+      - run: bash setup.sh "$HOME/asteroid"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}-4
+          restore-keys: sstate-
+      - name: Build
+        id: build
+        run: bash build.sh "$HOME/asteroid" 295
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: logs-4
+          path: ~/logs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.build.outputs.state == 'done'
+        with:
+          name: image-freshbs
+          path: ~/image
+          if-no-files-found: error
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always()
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}-4

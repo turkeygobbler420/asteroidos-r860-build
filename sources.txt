@@ -1,0 +1,14 @@
+# directory  repository  branch  commit (state of 2026-12-01, when meta-fresh was last changed)
+oe-core https://github.com/openembedded/openembedded-core.git wrynose 1dc4b90903b014a610c753ce0cc65b343a17796b
+oe-core/bitbake https://github.com/openembedded/bitbake.git 2.18 6e260eb6ab1631607ea414d9ff8ede1155faa5d9
+meta-openembedded https://github.com/openembedded/meta-openembedded.git wrynose 4855458e1ac834830aa0e6f540977ec251d4b4ac
+meta-qt6 https://code.qt.io/yocto/meta-qt6.git 6.11 ec98b3ab1c8deeab9412ef6cbfd55729dc567b01
+meta-smartphone https://github.com/shr-distribution/meta-smartphone.git - 7c1b0b1ebc73f3205098f1d004fe12303698e3fb
+meta-clang https://github.com/kraj/meta-clang.git wrynose ef0d22f21910a0c30c967eeb17d8f209806e2d81
+meta-asteroid https://github.com/AsteroidOS/meta-asteroid.git master 9b927254ab232be1a1b1198a563cf22346f7f414
+meta-asteroid-community https://github.com/AsteroidOS/meta-asteroid-community.git master 5f4ed05c61ced9e48cec1e1c3aacf13607338dea
+meta-virtualization https://git.yoctoproject.org/meta-virtualization wrynose 0378ae12622bb478c354d0a0bc428394ec77ca9d
+meta-fresh https://github.com/NoszonyLab/meta-fresh.git main e08db1c60978800679e90b7e6e8b536cec256096
+asteroid-ride https://github.com/NoszonyLab/asteroid-ride.git main 6c72e81411887ce0faef43d2dcedb628574b2de3
+asteroid-phone-link https://github.com/NoszonyLab/asteroid-phone-link.git main a2b25a6e745da49d6cc4ce290ab4b54f92f8f570
+asteroid-glide https://github.com/NoszonyLab/asteroid-glide.git main 7e16e9b1bc672385d3cd4e28727be1709a73752b

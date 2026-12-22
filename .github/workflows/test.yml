@@ -67,11 +67,18 @@ jobs:
           persist-credentials: false
       - run: bash host.sh
       - run: bash setup.sh "$HOME/asteroid"
+      - name: Restore finished work of earlier runs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sstate-
       - name: Build for up to 55 minutes
         run: |
           cd ~/asteroid/src/oe-core
           set +u; . ./oe-init-build-env ../../build > /dev/null
-          set -uo pipefail
+          # GitHub starts the shell with -e; the report below has to come in any case
+          set +e -uo pipefail
           (while sleep 60; do echo "$(date +%T) used $(df -BM --output=used / | tail -1) free $(df -BM --output=avail / | tail -1) mem-avail $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)M"; done > ~/disk.log) &
           sampler=$!
           timeout -s INT -k 10m 55m bitbake -k asteroid-image > ~/build.log 2>&1
@@ -82,7 +89,25 @@ jobs:
           grep -E 'Sstate summary' ~/build.log | tail -1
           echo "== disk every 5 minutes"; awk 'NR%5==1' ~/disk.log; tail -1 ~/disk.log
           echo "== directories"; du -sh downloads sstate-cache tmp ../src 2>/dev/null
-          echo "== errors"; grep -E '^ERROR' ~/build.log | head -40
+          echo "== errors"; grep -E '^ERROR' ~/build.log | cut -c1-400 | head -40
+          grep -E '^Summary|^NOTE: Tasks Summary' ~/build.log
+          mkdir -p ~/logs; cp ~/build.log ~/disk.log ~/logs/
+          grep -oE 'Logfile of failure stored in: .*' ~/build.log | sed 's/.*in: //' | sort -u | while read -r f; do
+              n=$(echo "${f#*/work/}" | tr / _); cp "$f" ~/logs/"$n.txt"
+              echo "=== $n"; tail -60 "$f" | cut -c1-400
+          done
           df -h /
           # reaching the time limit is a success, a failed recipe is not
           [[ $rc == 0 || $rc == 124 ]] && ! grep -qE '^ERROR: Task .* failed' ~/build.log
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs
+          path: ~/logs
+      - name: Keep the finished work
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/asteroid/build/sstate-cache
+          key: sstate-${{ github.run_id }}-${{ github.run_attempt }}

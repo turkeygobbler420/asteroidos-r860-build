@@ -28,6 +28,10 @@ PREMIRRORS:prepend:pn-zlib = "https://zlib.net/ http://downloads.yoctoproject.or
 PREMIRRORS:prepend:pn-zlib-native = "https://zlib.net/ http://downloads.yoctoproject.org/mirror/sources/ "
 PREMIRRORS:prepend:pn-nativesdk-zlib = "https://zlib.net/ http://downloads.yoctoproject.org/mirror/sources/ "
 
+# KDE's server refuses GitHub's machines: use KDE's GitHub mirror. The commit is pinned by the recipe.
+PREMIRRORS:prepend:pn-extra-cmake-modules = "git://invent.kde.org/frameworks/extra-cmake-modules.git git://github.com/KDE/extra-cmake-modules.git;protocol=https "
+PREMIRRORS:prepend:pn-extra-cmake-modules-native = "git://invent.kde.org/frameworks/extra-cmake-modules.git git://github.com/KDE/extra-cmake-modules.git;protocol=https "
+
 # The server with the word lists of the gesture keyboard is down (2026-12-22): left out,
 # with its layer, until it is back.
 IMAGE_INSTALL:remove = "glide-keyboard"
